@@ -112,6 +112,21 @@ void main() {
       }
     });
 
+    test('ignores samples that are not finite', () {
+      final ema = CircularEma(alpha: 0.5)..add(10);
+      expect(ema.add(double.nan), 10);
+      expect(ema.add(double.infinity), 10);
+      expect(ema.value, 10);
+      expect(ema.add(20), closeTo(15, 1e-9));
+    });
+
+    test('a bad first sample does not seed the average', () {
+      final ema = CircularEma(alpha: 0.5);
+      expect(ema.add(double.nan), isNaN);
+      expect(ema.value, isNull);
+      expect(ema.add(20), 20);
+    });
+
     test('reset forgets history', () {
       final ema = CircularEma(alpha: 0.1)..add(100);
       ema.reset();

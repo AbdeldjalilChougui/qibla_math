@@ -65,8 +65,13 @@ class CircularEma {
   double? get value => _value;
 
   /// Feeds one sample (degrees) and returns the new smoothed angle.
-  double add(double degrees) =>
-      _value = smoothAngle(_value, degrees, alpha: alpha);
+  ///
+  /// A sample that is NaN or infinite is ignored: [value] does not change and
+  /// is returned as is, or NaN when there is no valid sample yet.
+  double add(double degrees) {
+    if (!degrees.isFinite) return _value ?? double.nan;
+    return _value = smoothAngle(_value, degrees, alpha: alpha);
+  }
 
   /// Forgets all history; the next [add] seeds the average.
   void reset() => _value = null;
