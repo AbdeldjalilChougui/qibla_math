@@ -16,7 +16,7 @@ jobs:
         sdk: ['3.8.0', 'stable']
     name: Dart ${{ matrix.sdk }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: ${{ matrix.sdk }}
