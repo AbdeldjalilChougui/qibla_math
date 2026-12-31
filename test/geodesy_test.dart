@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:qibla_math/qibla_math.dart';
 import 'package:test/test.dart';
 
@@ -83,6 +85,25 @@ void main() {
       // Known value of the WGS-84 meridian quadrant (equator to pole).
       final r = vincentyInverse(0, 0, 90, 0);
       expect(r.distanceMeters, closeTo(10001965.729, 0.001));
+    });
+
+    test('crosses the 180th meridian the short way', () {
+      final r = vincentyInverse(0, 179.9, 0, -179.9);
+      expect(r.distanceMeters, closeTo(6378137 * 0.2 * math.pi / 180, 1e-3));
+      expect(r.initialBearing, closeTo(90, 1e-9));
+
+      final back = vincentyInverse(0, -179.9, 0, 179.9);
+      expect(back.distanceMeters, closeTo(r.distanceMeters, 1e-6));
+      expect(back.initialBearing, closeTo(270, 1e-9));
+    });
+
+    test('does not depend on how the longitudes are written', () {
+      // Suva, Fiji to Apia, Samoa: on either side of the 180th meridian.
+      final a = vincentyInverse(-18.1416, 178.4419, -13.8333, -171.7667);
+      final b = vincentyInverse(-18.1416, 178.4419, -13.8333, 188.2333);
+      expect(a.distanceMeters, closeTo(b.distanceMeters, 1e-3));
+      expect(a.initialBearing, closeTo(b.initialBearing, 1e-9));
+      expect(a.finalBearing, closeTo(b.finalBearing, 1e-9));
     });
 
     test('throws for nearly antipodal points where it cannot converge', () {

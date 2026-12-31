@@ -124,7 +124,8 @@ VincentyResult vincentyInverse(
   final f = ellipsoid.f;
   final b = ellipsoid.b;
 
-  final l = degToRad(lon2 - lon1);
+  // The formula needs the short way round: 179.9 to -179.9 is 0.2 degrees.
+  final l = degToRad(signedAngleDifference(lon2, lon1));
   final u1 = math.atan((1 - f) * math.tan(degToRad(lat1)));
   final u2 = math.atan((1 - f) * math.tan(degToRad(lat2)));
   final sinU1 = math.sin(u1), cosU1 = math.cos(u1);

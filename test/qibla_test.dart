@@ -97,6 +97,15 @@ void main() {
       }
     });
 
+    test('vincenty works west of the 140th meridian west', () {
+      // Honolulu and Apia (Samoa).
+      for (final p in [(21.3069, -157.8583), (-13.8333, -171.7667)]) {
+        final v = qiblaDistanceKm(p.$1, p.$2, method: DistanceMethod.vincenty);
+        // The sphere and the ellipsoid agree to about 0.5 %.
+        expect(v, closeTo(qiblaDistanceKm(p.$1, p.$2), v * 0.006));
+      }
+    });
+
     test('distance at the Kaaba is zero', () {
       expect(qiblaDistanceKm(kaabaLatitude, kaabaLongitude), 0);
       expect(
