@@ -14,6 +14,21 @@ void main() {
       expect(initialBearing(0, 0, 0, -10), closeTo(270, 1e-9));
     });
 
+    test('is 0 for the same point written with another longitude', () {
+      for (final turns in [-2, -1, 0, 1, 2]) {
+        expect(initialBearing(10, 20.0 + 360 * turns, 10, 20), 0,
+            reason: '$turns turns');
+        expect(
+            vincentyInverse(10, 20.0 + 360 * turns, 10, 20).initialBearing, 0,
+            reason: 'vincenty, $turns turns');
+      }
+    });
+
+    test('still sees points a millimetre apart', () {
+      expect(initialBearing(10, 20, 10, 20.00000001), closeTo(90, 1e-3));
+      expect(initialBearing(10, 20, 9.99999999, 20), closeTo(180, 1e-3));
+    });
+
     test('is in [0, 360)', () {
       for (var lat = -80.0; lat <= 80; lat += 40) {
         for (var lon = -179.0; lon <= 179; lon += 51) {

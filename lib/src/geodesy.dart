@@ -32,7 +32,8 @@ class Ellipsoid {
 /// Initial great-circle bearing on a sphere from point 1 to point 2, in
 /// degrees clockwise from true north, in `[0, 360)`.
 ///
-/// Returns `0` when the two points coincide (the bearing is undefined).
+/// Returns `0` when the two points coincide or are exactly opposite each
+/// other (the bearing is undefined).
 double initialBearing(double lat1, double lon1, double lat2, double lon2) {
   final p1 = degToRad(lat1);
   final p2 = degToRad(lat2);
@@ -40,6 +41,9 @@ double initialBearing(double lat1, double lon1, double lat2, double lon2) {
   final y = math.sin(dl) * math.cos(p2);
   final x =
       math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl);
+  // Rounding leaves about 1e-16 here for the same point, for example when one
+  // longitude is written as 380 and the other as 20. 1e-12 is 6 micrometres.
+  if (x.abs() < 1e-12 && y.abs() < 1e-12) return 0;
   return normalizeDegrees(radToDeg(math.atan2(y, x)));
 }
 
@@ -145,8 +149,9 @@ VincentyResult vincentyInverse(
     final t1 = cosU2 * sinLambda;
     final t2 = cosU1 * sinU2 - sinU1 * cosU2 * cosLambda;
     sinSigma = math.sqrt(t1 * t1 + t2 * t2);
-    if (sinSigma == 0) {
-      // Coincident points.
+    cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
+    if (sinSigma < 1e-12 && cosSigma > 0) {
+      // Coincident points, give or take rounding (1e-12 is 6 micrometres).
       return VincentyResult(
         distanceMeters: 0,
         initialBearing: 0,
@@ -154,7 +159,6 @@ VincentyResult vincentyInverse(
         iterations: iterations,
       );
     }
-    cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
     sigma = math.atan2(sinSigma, cosSigma);
     final sinAlpha = cosU1 * cosU2 * sinLambda / sinSigma;
     cosSqAlpha = 1 - sinAlpha * sinAlpha;
