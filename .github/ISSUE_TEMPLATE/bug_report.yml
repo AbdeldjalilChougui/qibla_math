@@ -1,0 +1,23 @@
+name: Bug report
+description: A wrong bearing, distance, heading or declination.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The call with its arguments, the value you got and the value you expected.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: qibla_math 0.1.0, Dart 3.9.2 (or Flutter 3.35)
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Reference
+      description: Where the expected value comes from (a calculator, a paper, a map, a known-good app).
